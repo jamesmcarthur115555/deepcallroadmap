@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepCall AI Analytics — Strategic Roadmap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #000; }
+    #root { min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useRef } = React;
+
+    function DeepCallRoadmap() {
+      const [activePhase, setActivePhase] = useState(0);
+      const [autoPlay, setAutoPlay] = useState(true);
+      const [scanLine, setScanLine] = useState(0);
+      const [hoveredCard, setHoveredCard] = useState(null);
+      const canvasRef = useRef(null);
+
+      const phases = [
+        {
+          id: 1,
+          name: 'FOUNDATION & VISIBILITY',
+          codename: 'GENESIS',
+          status: 'LIVE',
+          color: '#10b981',
+          accent: '#34d399',
+          cards: [
+            {
+              title: 'LLM SEARCH SCHEDULING',
+              status: 'LIVE DATA',
+              bullets: ['Automating deep-query retrieval', 'Periodic LLM-driven data scanning'],
+              glyph: 'search',
+            },
+            {
+              title: 'CUSTOMER DASHBOARDS',
+              status: 'LIVE DATA',
+              bullets: ['Unified, real-time visualization', 'Across all core metrics'],
+              glyph: 'dashboard',
+            },
+          ],
+        },
+        {
+          id: 2,
+          name: 'ADVANCED SEMANTICS & INSIGHTS',
+          codename: 'COGNITION',
+          status: 'LIVE',
+          color: '#22d3ee',
+          accent: '#67e8f9',
+          cards: [
+            {
+              title: 'ACTIONS & TOPICS CLUSTERING',
+              status: 'LIVE DATA',
+              bullets: ['Intent-driven topic grouping', 'Action item extraction'],
+              glyph: 'cluster',
+            },
+            {
+              title: 'ANALYSIS SLIDE DECK AUTOMATION',
+              status: 'LIVE DATA',
+              bullets: ['Generative AI compilation', 'Client-ready presentations'],
+              glyph: 'slides',
+            },
+          ],
+        },
+        {
+          id: 3,
+          name: 'AUTONOMOUS ACTION & EVOLUTION',
+          codename: 'EMERGENCE',
+          status: 'FUTURE',
+          color: '#a78bfa',
+          accent: '#c4b5fd',
+          cards: [
+            {
+              title: 'INTERSPHERE TRACKING & EMERGENCE',
+              status: 'FUTURE STATE',
+              bullets: ['Monitor complex data ecosystems', 'Detect emerging macro-trends'],
+              glyph: 'network',
+            },
+            {
+              title: 'PATHWAYS ANALYSIS',
+              status: 'FUTURE STATE',
+              bullets: ['Map customer journeys', 'Optimize conversation flows'],
+              glyph: 'tree',
+            },
+            {
+              title: 'AGENT FEEDBACK AUTOMATION',
+              status: 'FUTURE STATE',
+              bullets: ['Closed-loop coaching', 'AI-generated performance insights'],
+              glyph: 'feedback',
+            },
+          ],
+        },
+      ];
+
+      const active = phases[activePhase];
+
+      useEffect(() => {
+        if (!autoPlay) return;
+        const t = setTimeout(() => {
+          setActivePhase((p) => (p + 1) % phases.length);
+        }, 6500);
+        return () => clearTimeout(t);
+      }, [activePhase, autoPlay]);
+
+      useEffect(() => {
+        let raf;
+        const loop = () => {
+          setScanLine((s) => (s + 0.4) % 100);
+          raf = requestAnimationFrame(loop);
+        };
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+      }, []);
+
+      // Keyboard navigation for presenting: arrows / space, F for fullscreen
+      useEffect(() => {
+        const onKey = (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            setAutoPlay(false);
+            setActivePhase((p) => (p + 1) % phases.length);
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            setAutoPlay(false);
+            setActivePhase((p) => (p - 1 + phases.length) % phases.length);
+          } else if (e.key === 'f' || e.key === 'F') {
+            toggleFullscreen();
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, []);
+
+      const toggleFullscreen = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      };
+
+      useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const resize = () => {
+          const rect = canvas.getBoundingClientRect();
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          ctx.scale(dpr, dpr);
+        };
+        resize();
+        window.addEventListener('resize', resize);
+
+        const particles = Array.from({ length: 60 }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 0.3,
+          vy: (Math.random() - 0.5) * 0.3,
+          r: Math.random() * 1.5 + 0.3,
+          a: Math.random() * 0.5 + 0.2,
+        }));
+
+        let raf;
+        const draw = () => {
+          const rect = canvas.getBoundingClientRect();
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          const color = active.color;
+          particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0) p.x = rect.width;
+            if (p.x > rect.width) p.x = 0;
+            if (p.y < 0) p.y = rect.height;
+            if (p.y > rect.height) p.y = 0;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = color + Math.floor(p.a * 255).toString(16).padStart(2, '0');
+            ctx.fill();
+          });
+          for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+              const dx = particles[i].x - particles[j].x;
+              const dy = particles[i].y - particles[j].y;
+              const d = Math.sqrt(dx * dx + dy * dy);
+              if (d < 100) {
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.strokeStyle = color + Math.floor((1 - d / 100) * 40).toString(16).padStart(2, '0');
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+              }
+            }
+          }
+          raf = requestAnimationFrame(draw);
+        };
+        draw();
+        return () => {
+          cancelAnimationFrame(raf);
+          window.removeEventListener('resize', resize);
+        };
+      }, [activePhase]);
+
+      const Glyph = ({ type, color }) => {
+        const props = { width: 80, height: 80, viewBox: '0 0 100 100', fill: 'none', stroke: color, strokeWidth: 1.5 };
+        switch (type) {
+          case 'search':
+            return (
+              <svg {...props}>
+                <circle cx="42" cy="42" r="22" strokeDasharray="4 2">
+                  <animateTransform attributeName="transform" type="rotate" from="0 42 42" to="360 42 42" dur="12s" repeatCount="indefinite" />
+                </circle>
+                <line x1="58" y1="58" x2="78" y2="78" strokeWidth="2.5" />
+                <text x="42" y="48" textAnchor="middle" fill={color} fontSize="14" fontFamily="monospace" stroke="none" fontWeight="bold">AI</text>
+                <circle cx="42" cy="42" r="3" fill={color} stroke="none">
+                  <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" />
+                </circle>
+              </svg>
+            );
+          case 'dashboard':
+            return (
+              <svg {...props}>
+                <rect x="15" y="20" width="70" height="60" rx="4" />
+                <path d="M 25 65 Q 35 45 45 55 T 65 40 T 85 50" strokeWidth="2">
+                  <animate attributeName="stroke-dasharray" values="0 200;200 0" dur="3s" repeatCount="indefinite" />
+                </path>
+                <circle cx="30" cy="35" r="3" fill={color} stroke="none"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite" /></circle>
+                <circle cx="45" cy="35" r="3" fill={color} stroke="none" opacity="0.6" />
+                <circle cx="60" cy="35" r="3" fill={color} stroke="none" opacity="0.3" />
+              </svg>
+            );
+          case 'cluster':
+            return (
+              <svg {...props}>
+                {[[30, 30], [30, 50], [30, 70], [55, 40], [55, 60], [80, 50]].map(([x, y], i) => (
+                  <g key={i}>
+                    <circle cx={x} cy={y} r="4" fill={color} stroke="none">
+                      <animate attributeName="r" values="3;5;3" dur="2s" begin={`${i * 0.3}s`} repeatCount="indefinite" />
+                    </circle>
+                    {x < 80 && <line x1={x} y1={y} x2={x === 30 ? 55 : 80} y2={x === 30 ? (y < 50 ? 40 : 60) : 50} opacity="0.5" />}
+                  </g>
+                ))}
+              </svg>
+            );
+          case 'slides':
+            return (
+              <svg {...props}>
+                <rect x="20" y="30" width="50" height="40" rx="2" opacity="0.4">
+                  <animate attributeName="x" values="20;22;20" dur="3s" repeatCount="indefinite" />
+                </rect>
+                <rect x="25" y="25" width="50" height="40" rx="2" opacity="0.7">
+                  <animate attributeName="x" values="25;27;25" dur="3s" begin="0.5s" repeatCount="indefinite" />
+                </rect>
+                <rect x="30" y="20" width="50" height="40" rx="2" />
+                <line x1="38" y1="32" x2="72" y2="32" strokeWidth="1" />
+                <line x1="38" y1="40" x2="65" y2="40" strokeWidth="1" />
+                <line x1="38" y1="48" x2="70" y2="48" strokeWidth="1" />
+                <path d="M 82 18 L 86 14 M 88 22 L 92 20 M 84 28 L 88 26" strokeWidth="1.5">
+                  <animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" />
+                </path>
+              </svg>
+            );
+          case 'network':
+            return (
+              <svg {...props}>
+                <g>
+                  <animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="20s" repeatCount="indefinite" />
+                  {[0, 60, 120, 180, 240, 300].map((deg, i) => {
+                    const x = 50 + 30 * Math.cos((deg * Math.PI) / 180);
+                    const y = 50 + 30 * Math.sin((deg * Math.PI) / 180);
+                    return (
+                      <g key={i}>
+                        <line x1="50" y1="50" x2={x} y2={y} opacity="0.4" />
+                        <circle cx={x} cy={y} r="3" fill={color} stroke="none" />
+                      </g>
+                    );
+                  })}
+                </g>
+                <circle cx="50" cy="50" r="6" fill={color} stroke="none">
+                  <animate attributeName="r" values="5;8;5" dur="2s" repeatCount="indefinite" />
+                </circle>
+              </svg>
+            );
+          case 'tree':
+            return (
+              <svg {...props}>
+                <circle cx="20" cy="50" r="5" fill={color} stroke="none" />
+                <line x1="25" y1="50" x2="45" y2="30" />
+                <line x1="25" y1="50" x2="45" y2="50" />
+                <line x1="25" y1="50" x2="45" y2="70" />
+                <rect x="45" y="25" width="15" height="10" rx="2" />
+                <rect x="45" y="45" width="15" height="10" rx="2" />
+                <rect x="45" y="65" width="15" height="10" rx="2" />
+                <line x1="60" y1="30" x2="75" y2="20" />
+                <line x1="60" y1="30" x2="75" y2="40" />
+                <line x1="60" y1="50" x2="75" y2="50" />
+                <line x1="60" y1="70" x2="75" y2="60" />
+                <line x1="60" y1="70" x2="75" y2="80" />
+                {[20, 40, 50, 60, 80].map((y, i) => (
+                  <circle key={i} cx="78" cy={y} r="2" fill={color} stroke="none">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" begin={`${i * 0.2}s`} repeatCount="indefinite" />
+                  </circle>
+                ))}
+              </svg>
+            );
+          case 'feedback':
+            return (
+              <svg {...props}>
+                <rect x="20" y="25" width="35" height="45" rx="3" />
+                <line x1="27" y1="35" x2="48" y2="35" strokeWidth="1" />
+                <line x1="27" y1="42" x2="48" y2="42" strokeWidth="1" />
+                <line x1="27" y1="49" x2="42" y2="49" strokeWidth="1" />
+                <path d="M 30 58 L 33 61 L 40 54" strokeWidth="1.5">
+                  <animate attributeName="opacity" values="0;1;1;0" dur="3s" repeatCount="indefinite" />
+                </path>
+                <circle cx="72" cy="45" r="10" />
+                <path d="M 65 48 Q 72 54 79 48" strokeWidth="1.5" />
+                <circle cx="68" cy="43" r="1.5" fill={color} stroke="none" />
+                <circle cx="76" cy="43" r="1.5" fill={color} stroke="none" />
+                <path d="M 55 45 Q 62 35 70 38" strokeDasharray="2 2">
+                  <animate attributeName="stroke-dashoffset" values="0;-8" dur="1s" repeatCount="indefinite" />
+                </path>
+              </svg>
+            );
+          default:
+            return null;
+        }
+      };
+
+      return (
+        <div style={{
+          minHeight: '100vh',
+          background: 'radial-gradient(ellipse at top, #0a1a14 0%, #050a08 50%, #000 100%)',
+          color: '#e6fff5',
+          fontFamily: '"JetBrains Mono", "Courier New", monospace',
+          padding: '24px',
+          position: 'relative',
+          overflow: 'hidden',
+        }}>
+          <canvas
+            ref={canvasRef}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              opacity: 0.5,
+              pointerEvents: 'none',
+            }}
+          />
+
+          <div style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: `linear-gradient(${active.color}11 1px, transparent 1px), linear-gradient(90deg, ${active.color}11 1px, transparent 1px)`,
+            backgroundSize: '40px 40px',
+            maskImage: 'radial-gradient(ellipse at center, black 0%, transparent 70%)',
+            pointerEvents: 'none',
+            transition: 'all 0.8s',
+          }} />
+
+          <div style={{
+            position: 'absolute',
+            top: `${scanLine}%`,
+            left: 0,
+            right: 0,
+            height: '2px',
+            background: `linear-gradient(90deg, transparent, ${active.color}, transparent)`,
+            opacity: 0.4,
+            pointerEvents: 'none',
+            boxShadow: `0 0 20px ${active.color}`,
+          }} />
+
+          {[
+            { top: 12, left: 12 },
+            { top: 12, right: 12, transform: 'rotate(90deg)' },
+            { bottom: 12, right: 12, transform: 'rotate(180deg)' },
+            { bottom: 12, left: 12, transform: 'rotate(270deg)' },
+          ].map((pos, i) => (
+            <div key={i} style={{
+              position: 'absolute',
+              width: '24px',
+              height: '24px',
+              borderTop: `2px solid ${active.color}`,
+              borderLeft: `2px solid ${active.color}`,
+              transition: 'border-color 0.8s',
+              ...pos,
+            }} />
+          ))}
+
+          <div style={{ position: 'relative', zIndex: 10, maxWidth: '1400px', margin: '0 auto' }}>
+            <div style={{ marginBottom: '32px', textAlign: 'center' }}>
+              <div style={{
+                fontSize: '10px',
+                letterSpacing: '0.4em',
+                color: active.color,
+                marginBottom: '8px',
+                opacity: 0.7,
+                transition: 'color 0.8s',
+              }}>
+                ◆ STRATEGIC ROADMAP ◆ CONFIDENTIAL ◆
+              </div>
+              <h1 style={{
+                fontSize: 'clamp(28px, 5vw, 56px)',
+                fontWeight: 900,
+                letterSpacing: '0.05em',
+                margin: 0,
+                background: `linear-gradient(120deg, ${active.color}, ${active.accent}, ${active.color})`,
+                backgroundSize: '200% 100%',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                animation: 'shimmer 4s linear infinite',
+              }}>
+                DEEPCALL AI ANALYTICS
+              </h1>
+              <div style={{
+                fontSize: '12px',
+                letterSpacing: '0.3em',
+                color: '#94a3b8',
+                marginTop: '8px',
+              }}>
+                EVOLUTION PROTOCOL // v3.0
+              </div>
+            </div>
+
+            <div style={{
+              display: 'flex',
+              gap: '8px',
+              marginBottom: '32px',
+              padding: '12px',
+              background: 'rgba(0,0,0,0.4)',
+              border: `1px solid ${active.color}30`,
+              borderRadius: '4px',
+              backdropFilter: 'blur(8px)',
+              flexWrap: 'wrap',
+            }}>
+              {phases.map((p, i) => (
+                <button
+                  key={p.id}
+                  onClick={() => { setActivePhase(i); setAutoPlay(false); }}
+                  style={{
+                    flex: '1 1 200px',
+                    padding: '12px 16px',
+                    background: i === activePhase ? `${p.color}20` : 'transparent',
+                    border: `1px solid ${i === activePhase ? p.color : p.color + '30'}`,
+                    borderRadius: '2px',
+                    color: i === activePhase ? p.color : '#94a3b8',
+                    fontFamily: 'inherit',
+                    fontSize: '11px',
+                    letterSpacing: '0.15em',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s',
+                    position: 'relative',
+                    overflow: 'hidden',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <span style={{ fontSize: '20px', fontWeight: 900 }}>0{p.id}</span>
+                    <div>
+                      <div style={{ fontWeight: 700, color: i === activePhase ? p.color : '#cbd5e1' }}>
+                        {p.codename}
+                      </div>
+                      <div style={{ fontSize: '9px', opacity: 0.7, marginTop: '2px' }}>
+                        {p.name}
+                      </div>
+                    </div>
+                  </div>
+                  {i === activePhase && (
+                    <div style={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: 0,
+                      height: '2px',
+                      width: '100%',
+                      background: p.color,
+                      animation: autoPlay ? 'progressBar 6.5s linear' : 'none',
+                      transformOrigin: 'left',
+                    }} />
+                  )}
+                </button>
+              ))}
+              <button
+                onClick={() => setAutoPlay(!autoPlay)}
+                style={{
+                  padding: '0 16px',
+                  background: autoPlay ? `${active.color}20` : 'transparent',
+                  border: `1px solid ${active.color}50`,
+                  borderRadius: '2px',
+                  color: active.color,
+                  fontFamily: 'inherit',
+                  fontSize: '11px',
+                  letterSpacing: '0.15em',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s',
+                }}
+              >
+                {autoPlay ? '⏸ AUTO' : '▶ PLAY'}
+              </button>
+              <button
+                onClick={toggleFullscreen}
+                title="Fullscreen (F)"
+                style={{
+                  padding: '0 16px',
+                  background: 'transparent',
+                  border: `1px solid ${active.color}50`,
+                  borderRadius: '2px',
+                  color: active.color,
+                  fontFamily: 'inherit',
+                  fontSize: '11px',
+                  letterSpacing: '0.15em',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s',
+                }}
+              >
+                ⛶ FULL
+              </button>
+            </div>
+
+            <div key={activePhase} style={{
+              display: 'grid',
+              gridTemplateColumns: 'auto 1fr',
+              gap: '32px',
+              animation: 'phaseEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+            }}>
+              <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '16px',
+                paddingTop: '20px',
+              }}>
+                <div style={{
+                  fontSize: '11px',
+                  letterSpacing: '0.3em',
+                  color: active.color,
+                  writingMode: 'vertical-rl',
+                  transform: 'rotate(180deg)',
+                }}>
+                  PHASE {active.id} — {active.status}
+                </div>
+                <div style={{
+                  width: '2px',
+                  flex: 1,
+                  background: `linear-gradient(180deg, ${active.color}, transparent)`,
+                  minHeight: '100px',
+                  position: 'relative',
+                }}>
+                  <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    width: '8px',
+                    height: '8px',
+                    background: active.color,
+                    left: '-3px',
+                    borderRadius: '50%',
+                    boxShadow: `0 0 12px ${active.color}`,
+                    animation: 'pulse 2s ease-in-out infinite',
+                  }} />
+                </div>
+              </div>
+
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                gap: '20px',
+              }}>
+                {active.cards.map((card, i) => (
+                  <div
+                    key={card.title}
+                    onMouseEnter={() => setHoveredCard(i)}
+                    onMouseLeave={() => setHoveredCard(null)}
+                    style={{
+                      position: 'relative',
+                      padding: '24px',
+                      background: hoveredCard === i
+                        ? `linear-gradient(135deg, ${active.color}15, ${active.color}05)`
+                        : 'rgba(0, 20, 14, 0.6)',
+                      border: `1px solid ${active.color}40`,
+                      borderRadius: '6px',
+                      backdropFilter: 'blur(12px)',
+                      transition: 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                      transform: hoveredCard === i ? 'translateY(-4px) scale(1.02)' : 'translateY(0)',
+                      boxShadow: hoveredCard === i
+                        ? `0 20px 60px ${active.color}30, 0 0 0 1px ${active.color}80, inset 0 0 30px ${active.color}10`
+                        : `0 4px 20px rgba(0,0,0,0.4), inset 0 1px 0 ${active.color}20`,
+                      animation: `cardEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.15}s both`,
+                      overflow: 'hidden',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <div style={{ position: 'absolute', top: 0, left: 0, width: '20px', height: '20px', borderTop: `2px solid ${active.color}`, borderLeft: `2px solid ${active.color}` }} />
+                    <div style={{ position: 'absolute', top: 0, right: 0, width: '20px', height: '20px', borderTop: `2px solid ${active.color}`, borderRight: `2px solid ${active.color}` }} />
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, width: '20px', height: '20px', borderBottom: `2px solid ${active.color}`, borderLeft: `2px solid ${active.color}` }} />
+                    <div style={{ position: 'absolute', bottom: 0, right: 0, width: '20px', height: '20px', borderBottom: `2px solid ${active.color}`, borderRight: `2px solid ${active.color}` }} />
+
+                    <div style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: '20px',
+                    }}>
+                      <div style={{
+                        fontSize: '9px',
+                        letterSpacing: '0.25em',
+                        color: active.color,
+                        padding: '4px 8px',
+                        border: `1px solid ${active.color}40`,
+                        borderRadius: '2px',
+                        background: `${active.color}10`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}>
+                        <span style={{
+                          display: 'inline-block',
+                          width: '6px',
+                          height: '6px',
+                          background: active.color,
+                          borderRadius: '50%',
+                          animation: 'pulse 1.5s ease-in-out infinite',
+                        }} />
+                        {card.status}
+                      </div>
+                      <div style={{ fontSize: '9px', color: '#64748b', letterSpacing: '0.15em' }}>
+                        [{String(i + 1).padStart(2, '0')}/{String(active.cards.length).padStart(2, '0')}]
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '16px', alignItems: 'flex-start', marginBottom: '20px' }}>
+                      <div style={{ flexShrink: 0 }}>
+                        <Glyph type={card.glyph} color={active.color} />
+                      </div>
+                      <h3 style={{
+                        margin: 0,
+                        fontSize: '16px',
+                        fontWeight: 800,
+                        letterSpacing: '0.05em',
+                        color: '#e6fff5',
+                        lineHeight: 1.3,
+                      }}>
+                        {card.title}
+                      </h3>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {card.bullets.map((b, j) => (
+                        <div
+                          key={j}
+                          style={{
+                            display: 'flex',
+                            gap: '10px',
+                            alignItems: 'flex-start',
+                            fontSize: '12px',
+                            color: '#cbd5e1',
+                            letterSpacing: '0.05em',
+                            lineHeight: 1.5,
+                            animation: `bulletSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.15 + j * 0.1 + 0.3}s both`,
+                          }}
+                        >
+                          <span style={{
+                            color: active.color,
+                            fontFamily: 'monospace',
+                            flexShrink: 0,
+                            marginTop: '1px',
+                          }}>▸</span>
+                          <span>{b}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div style={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: 0,
+                      height: '2px',
+                      width: hoveredCard === i ? '100%' : '0%',
+                      background: `linear-gradient(90deg, ${active.color}, ${active.accent})`,
+                      transition: 'width 0.4s ease',
+                      boxShadow: `0 0 10px ${active.color}`,
+                    }} />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{
+              marginTop: '40px',
+              padding: '12px 20px',
+              background: 'rgba(0, 0, 0, 0.5)',
+              border: `1px solid ${active.color}30`,
+              borderRadius: '4px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: '10px',
+              letterSpacing: '0.2em',
+              color: '#64748b',
+              backdropFilter: 'blur(8px)',
+              flexWrap: 'wrap',
+              gap: '12px',
+            }}>
+              <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+                <span>SYS: <span style={{ color: active.color }}>OPERATIONAL</span></span>
+                <span>NODE: <span style={{ color: active.color }}>DC-{active.id}.04</span></span>
+                <span>UPLINK: <span style={{ color: active.color }}>{Math.floor(94 + activePhase * 2)}.{activePhase + 2}%</span></span>
+              </div>
+              <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                <span>SIGNAL</span>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <span key={n} style={{
+                    display: 'inline-block',
+                    width: '3px',
+                    height: `${n * 2 + 2}px`,
+                    background: active.color,
+                    opacity: n <= 4 ? 1 : 0.3,
+                    animation: `pulse 1.5s ease-in-out ${n * 0.1}s infinite`,
+                  }} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <style>{`
+            @keyframes shimmer {
+              0% { background-position: 0% 50%; }
+              100% { background-position: 200% 50%; }
+            }
+            @keyframes phaseEnter {
+              0% { opacity: 0; transform: translateY(20px); }
+              100% { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes cardEnter {
+              0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+              100% { opacity: 1; transform: translateY(0) scale(1); }
+            }
+            @keyframes bulletSlide {
+              0% { opacity: 0; transform: translateX(-10px); }
+              100% { opacity: 1; transform: translateX(0); }
+            }
+            @keyframes pulse {
+              0%, 100% { opacity: 1; transform: scale(1); }
+              50% { opacity: 0.5; transform: scale(0.9); }
+            }
+            @keyframes progressBar {
+              0% { transform: scaleX(0); }
+              100% { transform: scaleX(1); }
+            }
+          `}</style>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<DeepCallRoadmap />);
+  </script>
+</body>
+</html>
